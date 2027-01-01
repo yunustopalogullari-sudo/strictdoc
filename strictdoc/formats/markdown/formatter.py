@@ -7,7 +7,7 @@ preserving Markdown structure (headings, fenced code, tables, blockquotes, etc.)
 
 import re
 import textwrap
-from typing import List
+from typing import List, Optional
 
 from strictdoc.helpers.string import _protect_inline, _restore_inline
 
@@ -37,6 +37,10 @@ _MD_PRESERVE_LINE_RE = re.compile(
     r")"
 )
 
+# The info string of a backtick fence cannot contain a backtick.
+_MD_FENCE_OPEN_RE = re.compile(r"^ {0,3}(`{3,}(?=[^`]*$)|~{3,})")
+_MD_FENCE_CLOSE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*$")
+
 
 def wrap_md_text(text: str, line_width: int) -> str:
     """
@@ -44,12 +48,34 @@ def wrap_md_text(text: str, line_width: int) -> str:
     """
     paragraphs = re.split(r"(\n{2,})", text)
     result: List[str] = []
+    fence: Optional[str] = None
     for chunk in paragraphs:
-        if re.fullmatch(r"\n{2,}", chunk):
+        # An empty line does not end a fenced code block: keep the chunks up to
+        # the closing fence as-is.
+        if fence is not None or re.fullmatch(r"\n{2,}", chunk):
             result.append(chunk)
-            continue
-        result.append(_wrap_chunk(chunk, line_width))
+        else:
+            result.append(_wrap_chunk(chunk, line_width))
+        fence = _get_open_fence(chunk, fence)
     return "".join(result)
+
+
+def _get_open_fence(chunk: str, fence: Optional[str]) -> Optional[str]:
+    """
+    Return the fence that is open after *chunk*, or None.
+
+    *fence* is the fence that is open before *chunk*.
+    """
+    for line in chunk.split("\n"):
+        if fence is None:
+            match = _MD_FENCE_OPEN_RE.match(line)
+            if match is not None:
+                fence = match.group(1)
+        else:
+            match = _MD_FENCE_CLOSE_RE.match(line)
+            if match is not None and match.group(1).startswith(fence):
+                fence = None
+    return fence
 
 
 def _wrap_chunk(chunk: str, line_width: int) -> str:
