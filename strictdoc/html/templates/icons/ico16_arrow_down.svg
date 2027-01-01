@@ -1,13 +1,1 @@
-<svg
-  class="svg_icon"
-  viewBox="0 0 16 16"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="1.5"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <line x1="8" y1="2" x2="8" y2="14"></line>
-  <line x1="8" y1="14" x2="4" y2="10"></line>
-  <line x1="8" y1="14" x2="12" y2="10"></line>
-</svg>
+<svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" class="svg_icon" viewBox="0 0 16 16"><line x1="8" x2="8" y1="2" y2="14"/><line x1="8" x2="4" y1="14" y2="10"/><line x1="8" x2="12" y1="14" y2="10"/></svg>
